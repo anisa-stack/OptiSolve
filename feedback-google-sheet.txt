@@ -1,0 +1,40 @@
+Supaya rating & komentar dari semua pengunjung masuk ke kamu:
+1. Buat Google Sheet baru, lalu buka Ekstensi > Apps Script.
+2. Hapus isinya, tempel kode di bawah, simpan.
+3. Terapkan (Deploy) > Deployment baru > Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.
+4. Salin URL-nya ke FEEDBACK_URL di config.js.
+Untuk menyembunyikan komentar, hapus barisnya di Sheet.
+
+Kalau SUDAH pernah deploy: ganti semua kode, Simpan, lalu Terapkan > Kelola deployment >
+ikon pensil > Versi: Versi baru > Terapkan. URL-nya tetap sama.
+
+function doPost(e) {
+  const kunci = LockService.getScriptLock();
+  if (!kunci.tryLock(5000)) return balas('sibuk');
+  try {
+    const isi = e.postData.contents;
+    if (isi.length > 2000) return balas('terlalu panjang');
+    const d = JSON.parse(isi);
+    const aman = (s, n) => String(s || '').trim().slice(0, n).replace(/^[=+\-@]/, "'$&");
+    const r = Math.round(Number(d.r)), nama = aman(d.n, 40), komentar = aman(d.k, 500);
+    if (d.w || !(r >= 1 && r <= 5) || !komentar) return balas('ditolak');
+    const cache = CacheService.getScriptCache();
+    const menit = 'm' + Math.floor(Date.now() / 60000), jumlah = Number(cache.get(menit) || 0);
+    const sidik = 'k' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, komentar, Utilities.Charset.UTF_8));
+    if (jumlah >= 5 || cache.get(sidik)) return balas('ditolak');
+    cache.put(menit, String(jumlah + 1), 120);
+    cache.put(sidik, '1', 600);
+    SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].appendRow([new Date(), r, nama, komentar]);
+    return balas('ok');
+  } catch (err) {
+    return balas('gagal');
+  } finally {
+    kunci.releaseLock();
+  }
+}
+function balas(t) { return ContentService.createTextOutput(t); }
+function doGet() {
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getValues();
+  const data = rows.filter(x => x[1]).slice(-200).reverse().map(x => ({ r: x[1], n: x[2], k: x[3] }));
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiSolve</title>
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i><u></u><u></u></div>
+<div id="splash"><img src="logo.png" alt="OptiSolve"><i></i></div>
+<button id="menu" aria-label="Buka menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<aside id="side"><div class="brand"><img src="mark.png" alt=""><b>OptiSolve</b></div>
+<nav><button data-t="beranda" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Beranda</span></button><button data-t="mod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a1 1 0 0 0 1 1h14"/></svg><span>Modul</span></button><button data-t="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 3 5-7"/></svg><span>Riset Operasi</span></button><button data-t="hg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 7h3a0 0 0 0 1 0 0v3M10 17H7v-3"/></svg><span>Hungarian</span></button><button data-t="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Project Saya</span></button><button data-t="kopi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 2v3M12 2v3"/></svg><span>Traktir Kopi</span></button><button data-t="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg><span>Rating & Komentar</span></button></nav>
+<footer>Created by Nur Anisa Fitri</footer></aside>
+<button id="info" aria-label="Informasi penggunaan">i</button>
+<dialog id="bantuan"><h2>Cara memakai OptiSolve</h2><ol>
+<li><b>Riset Operasi:</b> isi biaya, supply, dan demand, lalu Simpan &amp; hitung. Pilih NWCR, Least Cost, atau VAM, kemudian lanjutkan dengan MODI atau Stepping Stone.</li>
+<li><b>Hungarian:</b> pilih minimasi atau maksimasi, isi tabel, lalu Hitung.</li>
+<li><b>Project Saya:</b> buka kembali project yang disimpan. Data tersimpan di browser perangkat ini.</li>
+<li><b>Modul:</b> tonton atau download video belajar.</li>
+<li><b>Export ke Excel:</b> tersedia setelah perhitungan dijalankan.</li></ol>
+<form method="dialog"><button>Tutup</button></form></dialog>
+<dialog id="player"><video controls playsinline></video><form method="dialog"><button>Tutup</button></form></dialog>
+<header><h1>Kalkulator optimasi</h1><p>Transportasi (NWCR, Least Cost, VAM, MODI, Stepping Stone) dan penugasan Hungarian</p></header>
+<main>
+  <section class="tab" id="t-beranda"></section>
+  <section class="tab" id="t-mod" hidden></section>
+  <section class="tab" id="t-kopi" hidden></section>
+  <section class="tab" id="t-rating" hidden></section>
+  <section class="tab" id="t-add" hidden>
+    <div class="card">
+      <div class="row">
+        <label>Nama project <input id="pname" value="Project 1"></label>
+        <label>Sumber (baris) <input id="m" type="number" min="1" max="12" value="3"></label>
+        <label>Tujuan (kolom) <input id="n" type="number" min="1" max="12" value="4"></label>
+        <button id="mkgrid">Buat tabel</button>
+      </div>
+      <p class="hint">Isi nama, biaya per unit, supply (kolom kanan) dan demand (baris bawah). Kalau tidak seimbang, dummy ditambah otomatis.</p>
+      <div class="sc" id="grid"></div>
+      <div class="row"><button id="rand" class="alt">Isi biaya acak</button><button id="saveP">Simpan &amp; hitung</button></div>
+      <p id="err" class="err"></p>
+    </div>
+  </section>
+  <section class="tab" id="t-list" hidden><div class="btns"><button class="sub on" data-s="list">Riset Operasi</button><button class="sub alt" data-s="hlist">Hungarian</button></div><div id="list"></div><div id="hlist" hidden></div></section>
+  <section class="tab" id="t-solve" hidden><div id="solve"><div class="card">Buka project dari “Project Saya” </div></div></section>
+  <section class="tab" id="t-hg" hidden></section>
+</main>
+<script src="exceljs.min.js"></script>
+<script src="config.js"></script>
+<script src="solver.js"></script>
+<script src="app.js"></script>
+<script src="export.js"></script>
+<script src="hungarian.js"></script>
+<script src="hungarian-ui.js"></script>
+<script src="ui.js"></script>
+<script src="home.js"></script>
+<script src="fx.js"></script>
+</body>
+</html>
